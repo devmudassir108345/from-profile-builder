@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Profile Builder</title>
+<style>
+  body {
+    font-family: "Inter", sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 2rem;
+    color: #333;
+  }
+
+  h1 {
+    text-align: center;
+    color: #222;
+    margin-bottom: 1rem;
+  }
+
+  .container {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  /* --- Form --- */
+  .form-card {
+    flex: 1;
+    min-width: 300px;
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  }
+
+  .form-card input, 
+  .form-card textarea, 
+  .form-card button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+  }
+
+  .form-card button {
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .form-card button:hover {
+    background: #0056b3;
+  }
+
+  /* --- Profiles --- */
+  .profiles-section {
+    flex: 2;
+    min-width: 350px;
+  }
+
+  .search-bar {
+    margin-bottom: 1rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  .card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .card h3 {
+    margin: 0.5rem 0 0.25rem;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: #555;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>Modern Profile Form Builder</h1>
+<div class="container">
+  <!-- Form Section -->
+  <div class="form-card">
+    <h2>Create Profile</h2>
+    <label>Name:</label>
+    <input type="text" id="name" placeholder="Enter name">
+
+    <label>Bio:</label>
+    <textarea id="bio" placeholder="Short bio..."></textarea>
+
+    <label>Description:</label>
+    <textarea id="desc" placeholder="Detailed description..."></textarea>
+
+    <label>Local Image Upload:</label>
+    <input type="file" id="localImg" accept="image/*">
+
+    <label>Online Image URL (optional):</label>
+    <input type="url" id="onlineImg" placeholder="https://example.com/image.jpg">
+
+    <button id="addProfile">Add Profile</button>
+  </div>
+
+  <!-- Profiles Section -->
+  <div class="profiles-section">
+    <div class="search-bar">
+      <input type="text" id="search" placeholder="Search profiles...">
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</div>
+
+<script>
+  const profiles = [];
+  const cardsContainer = document.getElementById('cards');
+  const addBtn = document.getElementById('addProfile');
+  const searchInput = document.getElementById('search');
+
+  addBtn.addEventListener('click', () => {
+    const name = document.getElementById('name').value.trim();
+    const bio = document.getElementById('bio').value.trim();
+    const desc = document.getElementById('desc').value.trim();
+    const localImg = document.getElementById('localImg').files[0];
+    const onlineImg = document.getElementById('onlineImg').value.trim();
+
+    if (!name) return alert('Name is required.');
+
+    const newProfile = { name, bio, desc, img: null };
+
+    if (onlineImg) {
+      newProfile.img = onlineImg;
+      addProfileCard(newProfile);
+    } else if (localImg) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        newProfile.img = e.target.result;
+        addProfileCard(newProfile);
+      };
+      reader.readAsDataURL(localImg);
+    } else {
+      addProfileCard(newProfile);
+    }
+
+    document.getElementById('name').value = '';
+    document.getElementById('bio').value = '';
+    document.getElementById('desc').value = '';
+    document.getElementById('localImg').value = '';
+    document.getElementById('onlineImg').value = '';
+  });
+
+  function addProfileCard(profile) {
+    profiles.push(profile);
+    renderCards(profiles);
+  }
+
+  function renderCards(list) {
+    cardsContainer.innerHTML = '';
+    list.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${p.img || 'https://via.placeholder.com/300x200?text=No+Image'}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <p><strong>Bio:</strong> ${p.bio || 'N/A'}</p>
+        <p>${p.desc || ''}</p>
+      `;
+      cardsContainer.appendChild(card);
+    });
+  }
+
+  searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    const filtered = profiles.filter(p => 
+      p.name.toLowerCase().includes(term) || 
+      (p.bio && p.bio.toLowerCase().includes(term)) ||
+      (p.desc && p.desc.toLowerCase().includes(term))
+    );
+    renderCards(filtered);
+  });
+</script>
+
+</body>
+</html>
